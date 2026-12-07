@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://restaurantos-api-mije.onrender.com/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://restaurantos-api-mije.onrender.com/uploads/:path*"
+    }
+  ]
+}
