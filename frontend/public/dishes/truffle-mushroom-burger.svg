@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="68%">
+      <stop offset="0%" stop-color="#3a1c0e"/>
+      <stop offset="100%" stop-color="#170b06"/>
+    </radialGradient>
+    <radialGradient id="sauce" cx="45%" cy="40%" r="58%">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="55%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  
+      <ellipse cx="200" cy="232" rx="115" ry="24" fill="#000" opacity="0.45"/>
+      <ellipse cx="200" cy="220" rx="110" ry="22" fill="#e7e5e4"/>
+      <rect x="130" y="182" width="140" height="28" rx="12" fill="#d97706"/>
+      <rect x="122" y="160" width="156" height="26" rx="10" fill="#451a03" stroke="#78350f" stroke-width="2"/>
+      <polygon points="126,160 274,160 264,174 220,166 175,176 136,164" fill="#fbbf24"/>
+      <path d="M124 156 Q160 144 200 156 Q240 144 276 156" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M128 148 Q128 90 200 90 Q272 90 272 148 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <g fill="#fef3c7">
+        <ellipse cx="170" cy="112" rx="4" ry="2"/><ellipse cx="202" cy="105" rx="4" ry="2"/><ellipse cx="230" cy="116" rx="4" ry="2"/>
+      </g>
+    
+</svg>

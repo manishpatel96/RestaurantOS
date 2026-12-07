@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="68%">
+      <stop offset="0%" stop-color="#450a0a"/>
+      <stop offset="100%" stop-color="#1a0303"/>
+    </radialGradient>
+    <radialGradient id="sauce" cx="45%" cy="40%" r="58%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="55%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  
+      <ellipse cx="200" cy="168" rx="134" ry="72" fill="#000" opacity="0.45"/>
+      <ellipse cx="200" cy="160" rx="130" ry="68" fill="#1c1917" stroke="#78716c" stroke-width="3"/>
+      <g fill="#fbbf24" stroke="#dc2626" stroke-width="1.5">
+        <circle cx="160" cy="150" r="12"/><circle cx="186" cy="140" r="13"/><circle cx="212" cy="144" r="12"/>
+        <circle cx="238" cy="154" r="11"/><circle cx="146" cy="168" r="12"/><circle cx="174" cy="165" r="14"/>
+        <circle cx="202" cy="162" r="14"/><circle cx="228" cy="170" r="13"/><circle cx="188" cy="182" r="12"/>
+      </g>
+      <circle cx="215" cy="156" r="5" fill="#22c55e"/><circle cx="175" cy="152" r="4" fill="#ef4444"/>
+    
+</svg>
