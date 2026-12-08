@@ -63,7 +63,7 @@ router.get(
 
     const qr = await resolveQrContext(req.params.token);
 
-    await prisma.tableQrCode.update({
+    const scanCountUpdate = prisma.tableQrCode.update({
       where: { id: qr.id },
       data: { scanCount: { increment: 1 } },
     });
@@ -71,7 +71,7 @@ router.get(
     const branchId = qr.table.branchId;
     const restaurantId = qr.restaurantId;
 
-    let session = await prisma.tableSession.findFirst({
+    const sessionPromise = prisma.tableSession.findFirst({
       where: { tableId: qr.tableId, status: { in: ['ACTIVE', 'BILL_REQUESTED'] } },
       include: {
         orders: {
@@ -90,7 +90,30 @@ router.get(
       },
     });
 
-    const [rawCategories, items, taxRates, wifiConfigs, gameSetting, sessionScores, rawCombos] = await Promise.all([
+    const sessionScoresPromise = sessionPromise.then((session) =>
+      session
+        ? prisma.tableGameScore.findMany({
+            where: { tableSessionId: session.id },
+            orderBy: [{ score: 'desc' }, { createdAt: 'desc' }],
+            take: 15,
+          })
+        : []
+    );
+
+    const [
+      ,
+      session,
+      rawCategories,
+      items,
+      taxRates,
+      wifiConfigs,
+      gameSetting,
+      sessionScores,
+      rawCombos,
+      branding,
+    ] = await Promise.all([
+      scanCountUpdate,
+      sessionPromise,
       prisma.menuCategory.findMany({
         where: { restaurantId, isActive: true },
         orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
@@ -117,13 +140,7 @@ router.get(
       prisma.taxRate.findMany({ where: { restaurantId, isActive: true } }),
       prisma.guestWifiConfig.findMany({ where: { restaurantId, isActive: true } }),
       prisma.tableGameSetting.findUnique({ where: { restaurantId } }),
-      session
-        ? prisma.tableGameScore.findMany({
-            where: { tableSessionId: session.id },
-            orderBy: [{ score: 'desc' }, { createdAt: 'desc' }],
-            take: 15,
-          })
-        : Promise.resolve([]),
+      sessionScoresPromise,
       prisma.comboDeal.findMany({
         where: { restaurantId, isActive: true },
         orderBy: { id: 'desc' },
@@ -146,6 +163,7 @@ router.get(
           },
         },
       }),
+      resolveEffectiveQrBranding(restaurantId, qr.table.branch),
     ]);
 
     const tz = qr.table.branch.timezone || 'Asia/Kolkata';
@@ -188,8 +206,6 @@ router.get(
           isAvailableNow: Boolean(cat?.isAvailableNow && itemAvailNow),
         };
       });
-
-    const branding = await resolveEffectiveQrBranding(restaurantId, qr.table.branch);
 
     const activeWifi =
       wifiConfigs.find((c) => Number(c.branchId) === Number(branchId)) ||
