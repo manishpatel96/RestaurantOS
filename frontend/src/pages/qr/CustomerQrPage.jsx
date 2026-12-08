@@ -986,71 +986,74 @@ export function CustomerQrPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50">
-        <div className="bg-slate-950 px-6 py-8">
-          <div className="max-w-4xl mx-auto space-y-4 animate-pulse">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-amber-500" />
-              <div className="space-y-2 flex-1">
-                <div className="h-3 w-36 bg-slate-800 rounded-full" />
-                <div className="h-6 w-52 bg-slate-800 rounded-lg" />
-              </div>
-
-
-
-            </div>
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="h-10 bg-slate-900 rounded-xl" />
-              <div className="h-10 bg-slate-900 rounded-xl" />
-              <div className="h-10 bg-slate-900 rounded-xl" />
-            </div>
-          </div>
-        </div>
-        <div className="max-w-xl mx-auto px-6 pt-6">
-          <div
+      <div className="bg-slate-50 px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-4xl">
+          <section
             role="status"
             aria-live="polite"
-            className="flex items-center gap-4 rounded-3xl border border-orange-100 bg-white p-5 shadow-lg shadow-orange-950/5"
+            className="relative isolate overflow-hidden rounded-[2rem] border border-orange-100 bg-white px-5 py-6 shadow-[0_18px_55px_rgba(124,45,18,0.12)] sm:px-8 sm:py-7"
           >
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-              <span className="absolute inset-0 rounded-full bg-orange-100 animate-ping opacity-60" />
-              <span className="absolute inset-1 rounded-full border-2 border-orange-200 border-t-brand-600 animate-spin" />
-              <Utensils className="relative h-5 w-5 text-brand-600" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-extrabold text-slate-900">Preparing your table menu</p>
-              <p className="mt-1 text-sm text-slate-500">
-                Loading menu items, prices and table details…
-              </p>
-              {isSlowLoading && (
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <p className="text-xs font-medium text-amber-700">
-                    This is taking longer than usual. Check your connection or try again.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => refetch()}
-                    className="text-xs font-extrabold text-brand-700 underline underline-offset-2"
-                  >
-                    Retry
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-        <div className="max-w-4xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse">
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-36 rounded-2xl bg-white border border-slate-200 p-4 flex gap-4">
-              <div className="flex-1 space-y-2.5">
-                <div className="h-3 w-20 bg-slate-200 rounded-full" />
-                <div className="h-5 w-40 bg-slate-200 rounded" />
-                <div className="h-3 w-full bg-slate-100 rounded" />
-                <div className="h-4 w-16 bg-slate-200 rounded mt-4" />
+            <div className="pointer-events-none absolute -left-12 -top-16 h-40 w-40 rounded-full bg-orange-200/40 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-20 -right-10 h-48 w-48 rounded-full bg-amber-200/50 blur-3xl" />
+
+            <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
+              <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-orange-100 bg-gradient-to-br from-orange-50 to-amber-100 sm:h-24 sm:w-24">
+                <span className="absolute inset-[-5px] rounded-full border-2 border-transparent border-t-orange-500 border-r-amber-400 animate-spin" />
+                <ChefHat className="h-10 w-10 text-orange-600 sm:h-12 sm:w-12" />
+                <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-orange-500 to-amber-400 text-white shadow-md">
+                  <Utensils className="h-4 w-4" />
+                </span>
               </div>
-              <div className="w-28 h-28 rounded-2xl bg-slate-200 shrink-0" />
+
+              <div className="min-w-0 flex-1 text-center sm:text-left">
+                <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
+                  Preparing your <span className="bg-gradient-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent">table menu</span>
+                </h2>
+                <p className="mt-1.5 text-sm font-medium text-slate-500 sm:text-base">
+                  Loading menu items, prices and table details
+                  <span className="ml-1 inline-flex items-center gap-1" aria-hidden="true">
+                    <span className="h-1 w-1 animate-bounce rounded-full bg-orange-500" />
+                    <span className="h-1 w-1 animate-bounce rounded-full bg-orange-500 [animation-delay:120ms]" />
+                    <span className="h-1 w-1 animate-bounce rounded-full bg-orange-500 [animation-delay:240ms]" />
+                  </span>
+                </p>
+
+                <div
+                  role="progressbar"
+                  aria-label="Loading menu"
+                  aria-valuetext="Loading menu items"
+                  className="mt-5 h-2.5 overflow-hidden rounded-full bg-orange-100"
+                >
+                  <span className="block h-full w-2/5 rounded-full bg-gradient-to-r from-orange-600 via-orange-400 to-amber-300 shadow-[0_0_14px_rgba(249,115,22,0.55)] animate-shimmer" />
+                </div>
+
+                {isSlowLoading && (
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
+                    <p className="text-xs font-medium text-amber-700">
+                      This is taking longer than usual. Check your connection or try again.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => refetch()}
+                      className="text-xs font-extrabold text-brand-700 underline underline-offset-2"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div aria-hidden="true" className="relative hidden h-24 w-24 shrink-0 items-center justify-center sm:flex">
+                <div className="absolute inset-0 rounded-full bg-orange-100/80 blur-md" />
+                <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-orange-200 bg-white shadow-inner">
+                  <Utensils className="h-9 w-9 text-orange-500" />
+                </div>
+                <span className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-400 text-white shadow-lg shadow-orange-500/25">
+                  <Flame className="h-5 w-5" />
+                </span>
+              </div>
             </div>
-          ))}
+          </section>
         </div>
       </div>
     );
