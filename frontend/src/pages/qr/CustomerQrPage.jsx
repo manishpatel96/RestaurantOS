@@ -505,6 +505,7 @@ export function CustomerQrPage() {
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [trackerNowMs, setTrackerNowMs] = useState(() => Date.now());
   const [trackerCollapsed, setTrackerCollapsed] = useState(false);
+  const [isSlowLoading, setIsSlowLoading] = useState(false);
   const signatureCarouselRef = useRef(null);
   const catCarouselRef = useRef(null);
 
@@ -514,11 +515,21 @@ export function CustomerQrPage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['qr-menu', token],
     queryFn: async () => (await api.get(`/public/qr/${token}`)).data.data,
     refetchInterval: 15000,
   });
+
+  useEffect(() => {
+    if (!isLoading) {
+      setIsSlowLoading(false);
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => setIsSlowLoading(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [isLoading]);
 
   const activeOrderCount = data?.session?.orders?.length || 0;
   useEffect(() => {
@@ -995,6 +1006,39 @@ export function CustomerQrPage() {
             </div>
           </div>
         </div>
+        <div className="max-w-xl mx-auto px-6 pt-6">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-4 rounded-3xl border border-orange-100 bg-white p-5 shadow-lg shadow-orange-950/5"
+          >
+            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+              <span className="absolute inset-0 rounded-full bg-orange-100 animate-ping opacity-60" />
+              <span className="absolute inset-1 rounded-full border-2 border-orange-200 border-t-brand-600 animate-spin" />
+              <Utensils className="relative h-5 w-5 text-brand-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-extrabold text-slate-900">Preparing your table menu</p>
+              <p className="mt-1 text-sm text-slate-500">
+                Loading menu items, prices and table details…
+              </p>
+              {isSlowLoading && (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <p className="text-xs font-medium text-amber-700">
+                    This is taking longer than usual. Check your connection or try again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    className="text-xs font-extrabold text-brand-700 underline underline-offset-2"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
         <div className="max-w-4xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="h-36 rounded-2xl bg-white border border-slate-200 p-4 flex gap-4">
@@ -1016,8 +1060,17 @@ export function CustomerQrPage() {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
         <Card className="p-8 max-w-md text-center space-y-2">
-          <p className="text-rose-600 font-extrabold text-lg">Invalid or Expired Table QR</p>
-          <p className="text-sm text-slate-500">Please ask your server for an updated QR code.</p>
+          <p className="text-rose-600 font-extrabold text-lg">Unable to load this menu</p>
+          <p className="text-sm text-slate-500">
+            {error.response?.data?.message || 'Check your connection and try again.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-3 text-sm font-extrabold text-brand-700 underline underline-offset-2"
+          >
+            Try again
+          </button>
         </Card>
       </div>
     );
