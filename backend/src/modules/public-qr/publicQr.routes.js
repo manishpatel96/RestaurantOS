@@ -10,6 +10,12 @@ import { emitBranchEvent, emitQrSessionEvent } from '../../sockets/index.js';
 import { placeOrderTransactional } from '../orders/order.service.js';
 
 const router = express.Router();
+const qrMenuCache = new Map();
+const QR_MENU_CACHE_TTL_MS = 15000;
+
+function invalidateQrMenuCache(token) {
+  qrMenuCache.delete(token);
+}
 
 function isWithinWindow(isScheduled, from, to, timezone = 'Asia/Kolkata') {
   if (!isScheduled || !from || !to) return true;
@@ -49,6 +55,12 @@ async function resolveQrContext(token) {
 router.get(
   '/:token',
   asyncHandler(async (req, res) => {
+    const cached = qrMenuCache.get(req.params.token);
+    if (cached && cached.expiresAt > Date.now()) {
+      res.set('Cache-Control', 'private, max-age=10');
+      return res.json({ success: true, data: cached.data });
+    }
+
     const qr = await resolveQrContext(req.params.token);
 
     await prisma.tableQrCode.update({
@@ -213,7 +225,7 @@ router.get(
       return true;
     });
 
-    res.json({
+    const responseData = {
       success: true,
       data: {
         restaurant: {
@@ -264,7 +276,14 @@ router.get(
         menuItems,
         taxRates,
       },
+    };
+
+    qrMenuCache.set(req.params.token, {
+      expiresAt: Date.now() + QR_MENU_CACHE_TTL_MS,
+      data: responseData.data,
     });
+    res.set('Cache-Control', 'private, max-age=10');
+    res.json(responseData);
   })
 );
 
@@ -305,6 +324,7 @@ router.post(
       items: req.body.items,
     });
 
+    invalidateQrMenuCache(req.params.token);
     res.status(201).json({ success: true, data: order });
   })
 );
@@ -377,6 +397,7 @@ router.post(
 
     emitBranchEvent(qr.restaurantId, qr.table.branchId, 'service:created', request);
     emitQrSessionEvent(session.sessionToken, 'qr:service_updated', request);
+    invalidateQrMenuCache(req.params.token);
     res.status(existingRecent ? 200 : 201).json({ success: true, data: request });
   })
 );
