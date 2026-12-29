@@ -117,8 +117,25 @@ router.get(
       prisma.menuCategory.findMany({
         where: { restaurantId, isActive: true },
         orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-        include: {
-          branchCategories: { where: { branchId } },
+        select: {
+          id: true,
+          parentId: true,
+          name: true,
+          nameHi: true,
+          slug: true,
+          image: true,
+          icon: true,
+          sortOrder: true,
+          isActive: true,
+          isSpecial: true,
+          isSeasonal: true,
+          isScheduled: true,
+          availableFrom: true,
+          availableTo: true,
+          branchCategories: {
+            where: { branchId },
+            select: { isAvailable: true, availableFrom: true, availableTo: true },
+          },
         },
       }),
       prisma.menuItem.findMany({
@@ -128,13 +145,61 @@ router.get(
           category: { isActive: true },
         },
         orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-        include: {
-          category: { select: { id: true, name: true, nameHi: true, icon: true } },
-          subcategory: { select: { id: true, name: true, nameHi: true, icon: true } },
-          stationRoutes: { include: { station: { select: { id: true, name: true } } } },
-          variants: true,
-          addonLinks: { include: { addonGroup: { include: { options: { where: { isAvailable: true } } } } } },
-          branchPrices: { where: { branchId } },
+        select: {
+          id: true,
+          categoryId: true,
+          subcategoryId: true,
+          name: true,
+          nameHi: true,
+          description: true,
+          dietaryType: true,
+          spiceLevel: true,
+          basePrice: true,
+          imageUrl: true,
+          prepTimeMins: true,
+          isAvailable: true,
+          isBestSeller: true,
+          isPopular: true,
+          isNewArrival: true,
+          isRecommended: true,
+          isChefSpecial: true,
+          allergens: true,
+          dietaryTags: true,
+          isScheduled: true,
+          availableFrom: true,
+          availableTo: true,
+          category: {
+            select: { id: true, name: true, nameHi: true, icon: true },
+          },
+          subcategory: {
+            select: { id: true, name: true, nameHi: true, icon: true },
+          },
+          stationRoutes: {
+            where: { station: { branchId, isActive: true } },
+            select: { station: { select: { id: true, name: true } } },
+          },
+          variants: {
+            select: { id: true, name: true, price: true, isDefault: true },
+          },
+          addonLinks: {
+            select: {
+              addonGroup: {
+                select: {
+                  id: true,
+                  name: true,
+                  maxSelect: true,
+                  options: {
+                    where: { isAvailable: true },
+                    select: { id: true, name: true, price: true, isAvailable: true },
+                  },
+                },
+              },
+            },
+          },
+          branchPrices: {
+            where: { branchId },
+            select: { price: true, isAvailable: true },
+          },
         },
       }),
       prisma.taxRate.findMany({ where: { restaurantId, isActive: true } }),
@@ -178,8 +243,9 @@ router.get(
         const from = bc?.availableFrom || c.availableFrom;
         const to = bc?.availableTo || c.availableTo;
         const scheduled = Boolean(c.isScheduled || (bc?.availableFrom && bc?.availableTo));
+        const { branchCategories, ...category } = c;
         return {
-          ...c,
+          ...category,
           availableFrom: from,
           availableTo: to,
           isScheduled: scheduled,
@@ -197,11 +263,12 @@ router.get(
         return bp ? bp.isAvailable : item.isAvailable;
       })
       .map((item) => {
-        const bp = item.branchPrices[0];
+        const { branchPrices, ...menuItem } = item;
+        const bp = branchPrices[0];
         const cat = activeCatMap.get(item.categoryId);
         const itemAvailNow = isWithinWindow(item.isScheduled, item.availableFrom, item.availableTo, tz);
         return {
-          ...item,
+          ...menuItem,
           effectivePrice: bp ? bp.price : item.basePrice,
           isAvailableNow: Boolean(cat?.isAvailableNow && itemAvailNow),
         };

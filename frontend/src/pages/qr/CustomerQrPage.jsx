@@ -2282,7 +2282,13 @@ export function CustomerQrPage() {
                     }`}
                   >
                     {c.image ? (
-                      <img src={c.image} alt="" className="w-5 h-5 rounded-full object-cover ring-1 ring-black/10 shrink-0" />
+                      <img
+                        src={c.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="w-5 h-5 rounded-full object-cover ring-1 ring-black/10 shrink-0"
+                      />
                     ) : (
                       <span>{c.icon || '🍽️'}</span>
                     )}

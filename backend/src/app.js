@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -29,6 +30,7 @@ export function createApp() {
       credentials: true,
     })
   );
+  app.use(compression());
   app.use(express.json({ limit: '5mb' }));
   app.use(cookieParser());
   app.use('/uploads', express.static(UPLOADS_ROOT, { maxAge: '7d' }));
