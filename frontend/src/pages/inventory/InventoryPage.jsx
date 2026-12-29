@@ -192,10 +192,10 @@ export function InventoryPage() {
       </div>
 
       {tab === 'stock' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="overflow-hidden">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <Card className="overflow-x-auto">
             <div className="px-6 py-4 border-b border-slate-100 font-bold text-slate-900">Branch Stock Levels</div>
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[520px] text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-5 py-3 text-left">Ingredient</th>
@@ -230,9 +230,9 @@ export function InventoryPage() {
             </table>
           </Card>
 
-          <Card className="overflow-hidden">
+          <Card className="overflow-x-auto">
             <div className="px-6 py-4 border-b border-slate-100 font-bold text-slate-900">Purchase Orders</div>
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[600px] text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-5 py-3 text-left">PO #</th>
@@ -265,11 +265,11 @@ export function InventoryPage() {
       )}
 
       {tab === 'recipes' && (
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-2 font-bold text-slate-900">
             <BookOpen className="w-4 h-4 text-brand-600" /> Dish Recipes (Auto-deducted when ordered)
           </div>
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-3 text-left">Menu Item</th>
@@ -315,11 +315,11 @@ export function InventoryPage() {
       )}
 
       {tab === 'movements' && (
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-2 font-bold text-slate-900">
             <History className="w-4 h-4 text-brand-600" /> Stock Movement Ledger
           </div>
-          <table className="w-full text-xs">
+          <table className="w-full min-w-[680px] text-xs">
             <thead className="bg-slate-50 uppercase text-slate-500">
               <tr>
                 <th className="px-5 py-3 text-left">Time</th>
