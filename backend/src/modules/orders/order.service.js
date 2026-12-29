@@ -41,6 +41,8 @@ async function prepareAndInsertOrderItems(tx, { restaurantId, branchId, orderId,
   let addedSubtotal = 0;
   let maxPrepMins = 12;
   const itemsByStation = new Map();
+  const inventoryDeductions = new Map();
+  const stockMovements = [];
 
   for (const reqItem of items) {
     const dbItem = itemMap.get(reqItem.menuItemId);
@@ -116,27 +118,44 @@ async function prepareAndInsertOrderItems(tx, { restaurantId, branchId, orderId,
 
     for (const recipe of dbItem.recipes) {
       const deductQty = Number(recipe.quantity) * qty;
-      const inv = await tx.branchInventory.findUnique({
-        where: { branchId_ingredientId: { branchId, ingredientId: recipe.ingredientId } },
+      inventoryDeductions.set(
+        recipe.ingredientId,
+        (inventoryDeductions.get(recipe.ingredientId) || 0) + deductQty
+      );
+      stockMovements.push({
+        restaurantId,
+        branchId,
+        ingredientId: recipe.ingredientId,
+        type: 'RECIPE_DEDUCTION',
+        quantity: deductQty,
+        reference: orderNumber,
+        notes: `Auto-deducted for ${qty}x ${dbItem.name}`,
       });
-      if (inv) {
-        const nextStock = Math.max(0, Number(inv.currentStock) - deductQty);
-        await tx.branchInventory.update({
-          where: { id: inv.id },
-          data: { currentStock: nextStock },
-        });
-        await tx.stockMovement.create({
-          data: {
-            restaurantId,
-            branchId,
-            ingredientId: recipe.ingredientId,
-            type: 'RECIPE_DEDUCTION',
-            quantity: deductQty,
-            reference: orderNumber,
-            notes: `Auto-deducted for ${qty}x ${dbItem.name}`,
-          },
-        });
-      }
+    }
+  }
+
+  if (inventoryDeductions.size) {
+    const inventoryRows = await tx.branchInventory.findMany({
+      where: { branchId, ingredientId: { in: [...inventoryDeductions.keys()] } },
+    });
+    const inventoryByIngredient = new Map(inventoryRows.map((row) => [row.ingredientId, row]));
+
+    for (const [ingredientId, deductQty] of inventoryDeductions) {
+      const inventory = inventoryByIngredient.get(ingredientId);
+      if (!inventory) continue;
+
+      await tx.branchInventory.update({
+        where: { id: inventory.id },
+        data: { currentStock: Math.max(0, Number(inventory.currentStock) - deductQty) },
+      });
+    }
+
+    const existingIngredientIds = new Set(inventoryRows.map((row) => row.ingredientId));
+    const movementsToCreate = stockMovements.filter((movement) =>
+      existingIngredientIds.has(movement.ingredientId)
+    );
+    if (movementsToCreate.length) {
+      await tx.stockMovement.createMany({ data: movementsToCreate });
     }
   }
 
@@ -281,7 +300,7 @@ export async function placeOrderTransactional({
         kitchenTickets: { include: { station: true, items: true } },
       },
     });
-  });
+  }, { timeout: 15_000 });
 
   emitBranchEvent(restaurantId, branchId, 'order:created', createdOrder);
   emitBranchEvent(restaurantId, branchId, 'kds:updated', { orderId: createdOrder.id });
@@ -335,7 +354,7 @@ export async function addItemsToOrderTransactional({ restaurantId, branchId, ord
         kitchenTickets: { include: { station: true, items: true } },
       },
     });
-  });
+  }, { timeout: 15_000 });
 
   emitBranchEvent(restaurantId, branchId, 'order:updated', updatedOrder);
   emitBranchEvent(restaurantId, branchId, 'kds:updated', { orderId: updatedOrder.id });
