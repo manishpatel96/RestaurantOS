@@ -1773,6 +1773,7 @@ export function CustomerQrPage() {
                             src={it.imageUrl}
                             alt={it.name}
                             loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
                         ) : (
@@ -2494,6 +2495,7 @@ export function CustomerQrPage() {
                                 src={it.imageUrl}
                                 alt={it.name}
                                 loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                               />
                             ) : (
